@@ -1,0 +1,35 @@
+from flask import Flask, render_template, request
+import sqlite3
+
+app = Flask(__name__)
+
+# Database connect panradhuku function
+def get_db():
+    conn = sqlite3.connect('database.db')
+    conn.row_factory = sqlite3.Row # Dictionary maari data varum
+    return conn
+
+# First time app run panna table create aagum + 2 sample books add aagum
+def init_db():
+    conn = get_db()
+    conn.execute('''CREATE TABLE IF NOT EXISTS books
+                 (id INTEGER PRIMARY KEY, title TEXT, author TEXT, genre TEXT, rating REAL)''')
+
+    # Already books iruka nu check pannum
+    cur = conn.execute("SELECT COUNT(*) FROM books")
+    if cur.fetchone()[0] == 0:
+        conn.execute("INSERT INTO books (title, author, genre, rating) VALUES ('Harry Potter', 'J.K. Rowling', 'Fantasy', 4.8)")
+        conn.execute("INSERT INTO books (title, author, genre, rating) VALUES ('Atomic Habits', 'James Clear', 'Self Help', 4.7)")
+        conn.execute("INSERT INTO books (title, author, genre, rating) VALUES ('The Alchemist', 'Paulo Coelho', 'Fiction', 4.5)")
+        conn.commit()
+    conn.close()
+
+# App start aagumbodhe database ready pannidum
+init_db()
+
+@app.route('/')
+def home():
+    return render_template('index.html')
+
+if __name__ == '__main__':
+    app.run(debug=True)
